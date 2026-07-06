@@ -1,0 +1,119 @@
+{
+  "info": {
+    "name": "LMS Microservicios - GLAB Spring Cloud",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "01 - Eureka Dashboard",
+      "request": { "method": "GET", "url": "http://localhost:8761" }
+    },
+    {
+      "name": "02 - Ping ms-usuarios (via Gateway)",
+      "request": { "method": "GET", "url": "{{gateway}}/api/usuarios/ping" }
+    },
+    {
+      "name": "03 - Registrar Usuario",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gateway}}/api/usuarios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Alex Sanabria\",\n  \"email\": \"alex@tecsup.edu.pe\",\n  \"password\": \"12345\",\n  \"rol\": \"ESTUDIANTE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "04 - Listar Usuarios",
+      "request": { "method": "GET", "url": "{{gateway}}/api/usuarios" }
+    },
+    {
+      "name": "05 - Crear Curso",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gateway}}/api/cursos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Spring Boot Microservicios\",\n  \"descripcion\": \"Arquitectura distribuida\",\n  \"categoria\": \"Backend\",\n  \"docente\": \"R. Coello\",\n  \"duracionHoras\": 40,\n  \"activo\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "06 - Listar Cursos",
+      "request": { "method": "GET", "url": "{{gateway}}/api/cursos" }
+    },
+    {
+      "name": "07 - Agregar Contenido a Curso 1",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gateway}}/api/cursos/1/contenidos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Introducción a Eureka\",\n  \"tipo\": \"VIDEO\",\n  \"url\": \"https://cdn.tecsup.pe/video1.mp4\",\n  \"orden\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "08 - Ver Contenidos del Curso 1",
+      "request": { "method": "GET", "url": "{{gateway}}/api/cursos/1/contenidos" }
+    },
+    {
+      "name": "09 - Inscribir Usuario en Curso (comunicación entre microservicios)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gateway}}/api/inscripciones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": 1,\n  \"cursoId\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "10 - Listar Inscripciones",
+      "request": { "method": "GET", "url": "{{gateway}}/api/inscripciones" }
+    },
+    {
+      "name": "11 - Actualizar Avance (Seguimiento)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gateway}}/api/inscripciones/1/avance",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"porcentaje\": 60\n}"
+        }
+      }
+    },
+    {
+      "name": "12 - Health ms-usuarios",
+      "request": { "method": "GET", "url": "http://localhost:8081/actuator/health" }
+    },
+    {
+      "name": "13 - Health ms-cursos",
+      "request": { "method": "GET", "url": "http://localhost:8082/actuator/health" }
+    },
+    {
+      "name": "14 - Health ms-inscripciones",
+      "request": { "method": "GET", "url": "http://localhost:8083/actuator/health" }
+    },
+    {
+      "name": "15 - Probar Circuit Breaker (apagar ms-cursos y volver a inscribir)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{gateway}}/api/inscripciones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": 1,\n  \"cursoId\": 1\n}"
+        }
+      }
+    }
+  ]
+}

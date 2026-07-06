@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: ms-usuarios
+          uri: lb://ms-usuarios
+          predicates:
+            - Path=/api/usuarios/**
+        - id: ms-cursos
+          uri: lb://ms-cursos
+          predicates:
+            - Path=/api/cursos/**
+        - id: ms-inscripciones
+          uri: lb://ms-inscripciones
+          predicates:
+            - Path=/api/inscripciones/**

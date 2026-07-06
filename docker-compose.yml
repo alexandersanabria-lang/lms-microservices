@@ -1,0 +1,126 @@
+version: "3.8"
+
+services:
+
+  # ---------- BASES DE DATOS (una por microservicio) ----------
+  mysql-usuarios:
+    image: mysql:8.0
+    container_name: mysql-usuarios
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: usuarios_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_usuarios_data:/var/lib/mysql
+    networks:
+      - lms-net
+
+  mysql-cursos:
+    image: mysql:8.0
+    container_name: mysql-cursos
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cursos_db
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_cursos_data:/var/lib/mysql
+    networks:
+      - lms-net
+
+  mysql-inscripciones:
+    image: mysql:8.0
+    container_name: mysql-inscripciones
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: inscripciones_db
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql_inscripciones_data:/var/lib/mysql
+    networks:
+      - lms-net
+
+  # ---------- CONFIGURACIÓN CENTRALIZADA ----------
+  config-server:
+    build: ./config-server
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    networks:
+      - lms-net
+
+  # ---------- SERVICE DISCOVERY ----------
+  eureka-server:
+    build: ./eureka-server
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    depends_on:
+      - config-server
+    networks:
+      - lms-net
+
+  # ---------- API GATEWAY ----------
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    restart: on-failure:10
+    ports:
+      - "9090:8080"
+    depends_on:
+      - eureka-server
+    networks:
+      - lms-net
+
+  # ---------- MICROSERVICIOS ----------
+  ms-usuarios:
+    build: ./ms-usuarios
+    container_name: ms-usuarios
+    restart: on-failure:10
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql-usuarios
+      - eureka-server
+      - config-server
+    networks:
+      - lms-net
+
+  ms-cursos:
+    build: ./ms-cursos
+    container_name: ms-cursos
+    restart: on-failure:10
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mysql-cursos
+      - eureka-server
+      - config-server
+    networks:
+      - lms-net
+
+  ms-inscripciones:
+    build: ./ms-inscripciones
+    container_name: ms-inscripciones
+    restart: on-failure:10
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mysql-inscripciones
+      - eureka-server
+      - config-server
+      - ms-usuarios
+      - ms-cursos
+    networks:
+      - lms-net
+
+networks:
+  lms-net:
+    driver: bridge
+
+volumes:
+  mysql_usuarios_data:
+  mysql_cursos_data:
+  mysql_inscripciones_data:

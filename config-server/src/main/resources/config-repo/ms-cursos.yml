@@ -1,0 +1,23 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ms-cursos
+  datasource:
+    url: jdbc:mysql://mysql-cursos:3306/cursos_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+    show-sql: true
+
+app:
+  mensajes:
+    bienvenida: "Bienvenido al módulo de Cursos del LMS - TECSUP"
+    error-servicio: "No fue posible consultar el servicio de cursos. Intente nuevamente."

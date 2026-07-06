@@ -1,0 +1,45 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: ms-inscripciones
+  datasource:
+    url: jdbc:mysql://mysql-inscripciones:3306/inscripciones_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+    show-sql: true
+
+app:
+  mensajes:
+    bienvenida: "Bienvenido al módulo de Inscripciones del LMS - TECSUP"
+    error-servicio: "No fue posible consultar el servicio. Intente nuevamente."
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      cursosService:
+        sliding-window-size: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+      usuariosService:
+        sliding-window-size: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+  retry:
+    instances:
+      cursosService:
+        max-attempts: 3
+        wait-duration: 1s
+      usuariosService:
+        max-attempts: 3
+        wait-duration: 1s
